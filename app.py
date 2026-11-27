@@ -371,7 +371,7 @@ def nl_search():
 
 @app.route("/api/keepalive", methods=["GET"])
 def database_keepalive():
-    """Run a minimal scheduled query so the hosted database stays active."""
+    """Run scheduled queries so the hosted database stays active."""
 
     cron_secret = os.environ.get("CRON_SECRET", "").strip()
     if cron_secret:
@@ -393,6 +393,13 @@ def database_keepalive():
             with conn.cursor() as cur:
                 cur.execute("SELECT 1")
                 cur.fetchone()
+                
+                cur.execute(f"SELECT COUNT(*) FROM {_PG_TABLE}")
+                cur.fetchone()
+                
+                cur.execute(f"SELECT 1 FROM {_PG_TABLE} LIMIT 1")
+                cur.fetchone()
+                
         return jsonify({"ok": True})
     except Exception as exc:
         print(f"Database keepalive failed: {type(exc).__name__}: {exc}")
